@@ -19,9 +19,20 @@ if ! command -v cargo &>/dev/null; then
     exit 1
 fi
 
+cd "$(dirname "$0")"
+SCRIPT_DIR="$(pwd)"
+
+# Locate the rs-pfcp (Rust) repo. Defaults to a sibling directory next to this
+# repo; override with RS_PFCP_DIR=/path/to/rs-pfcp if yours lives elsewhere.
+RS_PFCP_DIR="${RS_PFCP_DIR:-$SCRIPT_DIR/../rs-pfcp}"
+if [ ! -f "$RS_PFCP_DIR/Cargo.toml" ]; then
+    echo "Error: could not find the rs-pfcp repo at '$RS_PFCP_DIR'"
+    echo "Expected it as a sibling directory (../rs-pfcp), or set RS_PFCP_DIR=/path/to/rs-pfcp"
+    exit 1
+fi
+
 # Build Go client
 echo "Building Go client..."
-cd "$(dirname "$0")"
 go build -o session-client session-client.go
 if [ $? -ne 0 ]; then
     echo "Error: Failed to build Go client"
@@ -33,7 +44,7 @@ echo ""
 
 # Start Rust server in background
 echo "Starting Rust PFCP server..."
-cd ..
+cd "$RS_PFCP_DIR"
 cargo run --example session-server -- --interface lo --port 8805 &
 SERVER_PID=$!
 
@@ -51,7 +62,7 @@ echo ""
 
 # Run Go client
 echo "Running Go PFCP client..."
-cd go-interop
+cd "$SCRIPT_DIR"
 ./session-client --sessions 2
 
 CLIENT_EXIT_CODE=$?
