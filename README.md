@@ -1,6 +1,8 @@
 # Go-Rust PFCP Interoperability Testing
 
-This directory contains Go implementations of the PFCP session client and server using the [go-pfcp](https://github.com/wmnsk/go-pfcp) library v0.0.24 to test cross-compatibility with the Rust rs-pfcp library.
+This repo contains Go implementations of the PFCP session client and server using the [go-pfcp](https://github.com/wmnsk/go-pfcp) library v0.0.24 to test cross-compatibility with the Rust [rs-pfcp](https://github.com/wmnsk/rs-pfcp) library.
+
+The examples and `test-*.sh` scripts here assume `rs-pfcp` is checked out as a **sibling directory** (`../rs-pfcp` relative to this repo). If yours lives elsewhere, set `RS_PFCP_DIR=/path/to/rs-pfcp` before running the scripts, or substitute that path for `../rs-pfcp` in the manual commands below.
 
 ## Purpose
 
@@ -19,7 +21,6 @@ The goal is to verify that the Rust rs-pfcp implementation can correctly communi
 
 ```bash
 # Initialize Go modules and download dependencies
-cd go-interop
 go mod tidy
 ```
 
@@ -64,23 +65,21 @@ go build -o simple-server simple-server.go
 
 ```bash
 # Terminal 1: Start Rust server
-cd ..
+cd ../rs-pfcp
 cargo run --example session-server -- --interface lo --port 8805
 
-# Terminal 2: Run Go client  
-cd go-interop
+# Terminal 2: Run Go client (from this repo)
 ./session-client -sessions 2
 ```
 
 ### Test 2: Go Server ↔ Rust Client
 
 ```bash
-# Terminal 1: Start Go server
-cd go-interop
+# Terminal 1: Start Go server (from this repo)
 ./session-server -addr "127.0.0.1:8805"
 
 # Terminal 2: Run Rust client
-cd ..
+cd ../rs-pfcp
 cargo run --example session-client -- --sessions 2
 ```
 
@@ -156,7 +155,6 @@ Both implementations should support this complete PFCP session flow:
 
 2. **Module dependency errors**
    ```bash
-   cd go-interop
    go mod tidy
    go mod download
    ```
